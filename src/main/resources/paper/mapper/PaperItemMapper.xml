@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.paper.mapper.PaperItemMapper">
+
+    <resultMap id="BaseResultMap" type="com.paper.entity.PaperItem">
+            <id property="id" column="id" />
+            <result property="paperId" column="paper_id" />
+            <result property="sectionId" column="section_id" />
+            <result property="questionId" column="question_id" />
+            <result property="score" column="score" />
+            <result property="sort" column="sort" />
+            <result property="createdAt" column="created_at" />
+            <result property="updatedAt" column="updated_at" />
+            <result property="deleted" column="deleted" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,paper_id,section_id,question_id,score,sort,
+        created_at,updated_at,deleted
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from paper_item
+        where  id = #{id} 
+    </select>
+    <select id="selectLastSortBySectionId" resultType="java.lang.Integer">
+        select sort
+        from paper_item
+        where paper_id = #{paperId}
+          and section_id = #{sectionId}
+        order by sort desc
+        limit 1
+    </select>
+    <select id="selectByPaperAndSection" resultType="com.paper.dto.SelectPaperItemDTO">
+        select
+            pi.id as id,
+            pi.question_id as questionId,
+            pi.score as score,
+            pi.sort as sort,
+            q.stem as stem,
+            q.type as type,
+            q.options as options,
+            q.answer as answer,
+            q.analysis as analysis
+        from paper_item pi
+                 left join question q on pi.question_id = q.id
+        where pi.paper_id = #{paperId}
+          and pi.section_id = #{sectionId}
+        order by pi.sort
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from paper_item
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.paper.entity.PaperItem" useGeneratedKeys="true">
+        insert into paper_item
+        ( id,paper_id,section_id,question_id,score,sort,
+        created_at,updated_at,deleted)
+        values (#{id},#{paperId},#{sectionId},#{questionId},#{score},#{sort},
+        #{createdAt},#{updatedAt},#{deleted})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.paper.entity.PaperItem" useGeneratedKeys="true">
+        insert into paper_item
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="paperId != null">paper_id,</if>
+                <if test="sectionId != null">section_id,</if>
+                <if test="questionId != null">question_id,</if>
+                <if test="score != null">score,</if>
+                <if test="sort != null">sort,</if>
+                <if test="createdAt != null">created_at,</if>
+                <if test="updatedAt != null">updated_at,</if>
+                <if test="deleted != null">deleted,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="paperId != null">#{paperId},</if>
+                <if test="sectionId != null">#{sectionId},</if>
+                <if test="questionId != null">#{questionId},</if>
+                <if test="score != null">#{score},</if>
+                <if test="sort != null">#{sort},</if>
+                <if test="createdAt != null">#{createdAt},</if>
+                <if test="updatedAt != null">#{updatedAt},</if>
+                <if test="deleted != null">#{deleted},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.paper.entity.PaperItem">
+        update paper_item
+        <set>
+                <if test="paperId != null">
+                    paper_id = #{paperId},
+                </if>
+                <if test="sectionId != null">
+                    section_id = #{sectionId},
+                </if>
+                <if test="questionId != null">
+                    question_id = #{questionId},
+                </if>
+                <if test="score != null">
+                    score = #{score},
+                </if>
+                <if test="sort != null">
+                    sort = #{sort},
+                </if>
+                <if test="createdAt != null">
+                    created_at = #{createdAt},
+                </if>
+                <if test="updatedAt != null">
+                    updated_at = #{updatedAt},
+                </if>
+                <if test="deleted != null">
+                    deleted = #{deleted},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.paper.entity.PaperItem">
+        update paper_item
+        set 
+            paper_id =  #{paperId},
+            section_id =  #{sectionId},
+            question_id =  #{questionId},
+            score =  #{score},
+            sort =  #{sort},
+            created_at =  #{createdAt},
+            updated_at =  #{updatedAt},
+            deleted =  #{deleted}
+        where   id = #{id} 
+    </update>
+</mapper>

@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.paper.mapper.QuestionMapper">
+
+    <resultMap id="BaseResultMap" type="com.paper.entity.Question">
+            <id property="id" column="id" />
+            <result property="subjectId" column="subject_id" />
+            <result property="chapterId" column="chapter_id" />
+            <result property="type" column="type" />
+            <result property="difficulty" column="difficulty" />
+            <result property="stem" column="stem" />
+            <result property="options" column="options" />
+            <result property="answer" column="answer" />
+            <result property="analysis" column="analysis" />
+            <result property="source" column="source" />
+            <result property="score" column="score" />
+            <result property="status" column="status" />
+            <result property="creatorId" column="creator_id" />
+            <result property="usedCount" column="used_count" />
+            <result property="correctCount" column="correct_count" />
+            <result property="sort" column="sort" />
+            <result property="createdAt" column="created_at" />
+            <result property="updatedAt" column="updated_at" />
+            <result property="deleted" column="deleted" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,subject_id,chapter_id,type,difficulty,stem,
+        options,answer,analysis,source,score,
+        status,creator_id,used_count,correct_count,sort,
+        created_at,updated_at,deleted
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from question
+        where  id = #{id} 
+    </select>
+    <select id="getQueryQuestionList"
+            parameterType="com.paper.dto.QuestionQueryDTO"
+            resultType="com.paper.entity.Question">
+
+        select
+        q.id,
+        q.subject_id,
+        q.chapter_id,
+        q.type,
+        q.difficulty,
+        q.stem,
+        q.options,
+        q.answer,
+        q.analysis,
+        q.source,
+        q.score,
+        q.status,
+        q.creator_id,
+        q.used_count,
+        q.correct_count,
+        q.sort,
+        q.created_at,
+        q.updated_at,
+        q.deleted
+        from question q
+
+        <where>
+            <if test="subjectId != null">
+                and q.subject_id = #{subjectId}
+            </if>
+
+            <if test="chapterId != null">
+                and q.chapter_id = #{chapterId}
+            </if>
+
+            <if test="type != null">
+                and q.type = #{type}
+            </if>
+
+            <if test="difficulty != null">
+                and q.difficulty = #{difficulty}
+            </if>
+
+            <if test="keyword != null and keyword != ''">
+                and q.stem like concat('%', #{keyword}, '%')
+            </if>
+
+            <if test="source != null and source != ''">
+                and q.source like concat('%', #{source}, '%')
+            </if>
+        </where>
+
+        order by q.created_at desc
+
+        limit #{offset,jdbcType=INTEGER},
+        #{limit,jdbcType=INTEGER}
+
+    </select>
+
+    <select id="getQueryQuestionCount"
+            parameterType="com.paper.dto.QuestionQueryDTO"
+            resultType="java.lang.Integer">
+
+        select count(*)
+        from question q
+
+        <where>
+            <if test="subjectId != null">
+                and q.subject_id = #{subjectId}
+            </if>
+
+            <if test="chapterId != null">
+                and q.chapter_id = #{chapterId}
+            </if>
+
+            <if test="type != null">
+                and q.type = #{type}
+            </if>
+
+            <if test="difficulty != null">
+                and q.difficulty = #{difficulty}
+            </if>
+
+            <if test="keyword != null and keyword != ''">
+                and q.stem like concat('%', #{keyword}, '%')
+            </if>
+
+            <if test="source != null and source != ''">
+                and q.source like concat('%', #{source}, '%')
+            </if>
+        </where>
+
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from question
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.paper.entity.Question" useGeneratedKeys="true">
+        insert into question
+        ( id,subject_id,chapter_id,type,difficulty,stem,
+        options,answer,analysis,source,score,
+        status,creator_id,used_count,correct_count,sort,
+        created_at,updated_at,deleted)
+        values (#{id},#{subjectId},#{chapterId},#{type},#{difficulty},#{stem},
+        #{options},#{answer},#{analysis},#{source},#{score},
+        #{status},#{creatorId},#{usedCount},#{correctCount},#{sort},
+        #{createdAt},#{updatedAt},#{deleted})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.paper.entity.Question" useGeneratedKeys="true">
+        insert into question
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="subjectId != null">subject_id,</if>
+                <if test="chapterId != null">chapter_id,</if>
+                <if test="type != null">type,</if>
+                <if test="difficulty != null">difficulty,</if>
+                <if test="stem != null">stem,</if>
+                <if test="options != null">options,</if>
+                <if test="answer != null">answer,</if>
+                <if test="analysis != null">analysis,</if>
+                <if test="source != null">source,</if>
+                <if test="score != null">score,</if>
+                <if test="status != null">status,</if>
+                <if test="creatorId != null">creator_id,</if>
+                <if test="usedCount != null">used_count,</if>
+                <if test="correctCount != null">correct_count,</if>
+                <if test="sort != null">sort,</if>
+                <if test="createdAt != null">created_at,</if>
+                <if test="updatedAt != null">updated_at,</if>
+                <if test="deleted != null">deleted,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="subjectId != null">#{subjectId},</if>
+                <if test="chapterId != null">#{chapterId},</if>
+                <if test="type != null">#{type},</if>
+                <if test="difficulty != null">#{difficulty},</if>
+                <if test="stem != null">#{stem},</if>
+                <if test="options != null">#{options},</if>
+                <if test="answer != null">#{answer},</if>
+                <if test="analysis != null">#{analysis},</if>
+                <if test="source != null">#{source},</if>
+                <if test="score != null">#{score},</if>
+                <if test="status != null">#{status},</if>
+                <if test="creatorId != null">#{creatorId},</if>
+                <if test="usedCount != null">#{usedCount},</if>
+                <if test="correctCount != null">#{correctCount},</if>
+                <if test="sort != null">#{sort},</if>
+                <if test="createdAt != null">#{createdAt},</if>
+                <if test="updatedAt != null">#{updatedAt},</if>
+                <if test="deleted != null">#{deleted},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.paper.entity.Question">
+        update question
+        <set>
+                <if test="subjectId != null">
+                    subject_id = #{subjectId},
+                </if>
+                <if test="chapterId != null">
+                    chapter_id = #{chapterId},
+                </if>
+                <if test="type != null">
+                    type = #{type},
+                </if>
+                <if test="difficulty != null">
+                    difficulty = #{difficulty},
+                </if>
+                <if test="stem != null">
+                    stem = #{stem},
+                </if>
+                <if test="options != null">
+                    options = #{options},
+                </if>
+                <if test="answer != null">
+                    answer = #{answer},
+                </if>
+                <if test="analysis != null">
+                    analysis = #{analysis},
+                </if>
+                <if test="source != null">
+                    source = #{source},
+                </if>
+                <if test="score != null">
+                    score = #{score},
+                </if>
+                <if test="status != null">
+                    status = #{status},
+                </if>
+                <if test="creatorId != null">
+                    creator_id = #{creatorId},
+                </if>
+                <if test="usedCount != null">
+                    used_count = #{usedCount},
+                </if>
+                <if test="correctCount != null">
+                    correct_count = #{correctCount},
+                </if>
+                <if test="sort != null">
+                    sort = #{sort},
+                </if>
+                <if test="createdAt != null">
+                    created_at = #{createdAt},
+                </if>
+                <if test="updatedAt != null">
+                    updated_at = #{updatedAt},
+                </if>
+                <if test="deleted != null">
+                    deleted = #{deleted},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.paper.entity.Question">
+        update question
+        set 
+            subject_id =  #{subjectId},
+            chapter_id =  #{chapterId},
+            type =  #{type},
+            difficulty =  #{difficulty},
+            stem =  #{stem},
+            options =  #{options},
+            answer =  #{answer},
+            analysis =  #{analysis},
+            source =  #{source},
+            score =  #{score},
+            status =  #{status},
+            creator_id =  #{creatorId},
+            used_count =  #{usedCount},
+            correct_count =  #{correctCount},
+            sort =  #{sort},
+            created_at =  #{createdAt},
+            updated_at =  #{updatedAt},
+            deleted =  #{deleted}
+        where   id = #{id} 
+    </update>
+</mapper>

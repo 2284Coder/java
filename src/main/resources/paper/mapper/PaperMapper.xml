@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.paper.mapper.PaperMapper">
+
+    <resultMap id="BaseResultMap" type="com.paper.entity.Paper">
+            <id property="id" column="id" />
+            <result property="name" column="name" />
+            <result property="description" column="description" />
+            <result property="totalScore" column="total_score" />
+            <result property="status" column="status" />
+            <result property="creatorId" column="creator_id" />
+            <result property="reviewerId" column="reviewer_id" />
+            <result property="createdAt" column="created_at" />
+            <result property="updatedAt" column="updated_at" />
+            <result property="deleted" column="deleted" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,description,total_score,status,creator_id,reviewer_id,
+        created_at,updated_at,deleted
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from paper
+        where  id = #{id} 
+    </select>
+
+    <resultMap id="PaperListVOResultMap" type="com.paper.vo.PaperListVO">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="description" column="description" />
+        <result property="totalScore" column="total_score" />
+        <result property="status" column="status" />
+        <result property="creatorId" column="creator_id" />
+        <result property="creatorName" column="creator_name" />
+        <result property="reviewerId" column="reviewer_id" />
+        <result property="reviewerName" column="reviewer_name" />
+        <result property="createdAt" column="created_at" />
+        <result property="updatedAt" column="updated_at" />
+    </resultMap>
+
+    <sql id="PaperListJoin">
+        from paper p
+        left join sys_user u on p.creator_id = u.id
+        left join sys_user r on p.reviewer_id = r.id
+    </sql>
+
+    <sql id="PaperListWhere">
+        <where>
+            <if test="dto != null and dto.status != null">
+                and p.status = #{dto.status}
+            </if>
+
+            <if test="dto != null and dto.keyword != null and dto.keyword != ''">
+                and (p.name like concat('%', #{dto.keyword}, '%')
+                or p.description like concat('%', #{dto.keyword}, '%'))
+            </if>
+
+            <if test="dto != null and dto.teacherName != null and dto.teacherName != ''">
+                and (u.username like concat('%', #{dto.teacherName}, '%')
+                or u.nickname like concat('%', #{dto.teacherName}, '%'))
+            </if>
+
+            <if test="dto != null and dto.reviewerId != null">
+                and p.reviewer_id = #{dto.reviewerId}
+            </if>
+
+            <if test="dto != null and dto.subjectId != null">
+                and exists (
+                    select 1
+                    from paper_item pi
+                    left join question q on pi.question_id = q.id
+                    where pi.paper_id = p.id
+                      and q.subject_id = #{dto.subjectId}
+                )
+            </if>
+
+            <if test="dto != null and dto.chapterId != null">
+                and exists (
+                    select 1
+                    from paper_item pi
+                    left join question q on pi.question_id = q.id
+                    where pi.paper_id = p.id
+                      and q.chapter_id = #{dto.chapterId}
+                )
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectPaperList" resultMap="PaperListVOResultMap">
+        select
+            p.id,
+            p.name,
+            p.description,
+            p.total_score,
+            p.status,
+            p.creator_id,
+            u.nickname as creator_name,
+            p.reviewer_id,
+            r.nickname as reviewer_name,
+            p.created_at,
+            p.updated_at
+        <include refid="PaperListJoin" />
+        <include refid="PaperListWhere" />
+        order by p.created_at desc
+        limit #{dto.offset,jdbcType=INTEGER},
+              #{dto.limit,jdbcType=INTEGER}
+    </select>
+
+    <select id="countPaperList" resultType="java.lang.Integer">
+        select count(*)
+        <include refid="PaperListJoin" />
+        <include refid="PaperListWhere" />
+    </select>
+
+    <select id="selectPaperDetail" resultMap="PaperListVOResultMap">
+        select
+            p.id,
+            p.name,
+            p.description,
+            p.total_score,
+            p.status,
+            p.creator_id,
+            u.nickname as creator_name,
+            p.reviewer_id,
+            r.nickname as reviewer_name,
+            p.created_at,
+            p.updated_at
+        <include refid="PaperListJoin" />
+        <where>
+            and p.id = #{id}
+        </where>
+        limit 1
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from paper
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.paper.entity.Paper" useGeneratedKeys="true">
+        insert into paper
+        ( id,name,description,total_score,status,creator_id,
+        created_at,updated_at,deleted)
+        values (#{id},#{name},#{description},#{totalScore},#{status},#{creatorId},
+        #{createdAt},#{updatedAt},#{deleted})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.paper.entity.Paper" useGeneratedKeys="true">
+        insert into paper
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="name != null">name,</if>
+                <if test="description != null">description,</if>
+                <if test="totalScore != null">total_score,</if>
+                <if test="status != null">status,</if>
+                <if test="creatorId != null">creator_id,</if>
+                <if test="createdAt != null">created_at,</if>
+                <if test="updatedAt != null">updated_at,</if>
+                <if test="deleted != null">deleted,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="name != null">#{name},</if>
+                <if test="description != null">#{description},</if>
+                <if test="totalScore != null">#{totalScore},</if>
+                <if test="status != null">#{status},</if>
+                <if test="creatorId != null">#{creatorId},</if>
+                <if test="createdAt != null">#{createdAt},</if>
+                <if test="updatedAt != null">#{updatedAt},</if>
+                <if test="deleted != null">#{deleted},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.paper.entity.Paper">
+        update paper
+        <set>
+                <if test="name != null">
+                    name = #{name},
+                </if>
+                <if test="description != null">
+                    description = #{description},
+                </if>
+                <if test="totalScore != null">
+                    total_score = #{totalScore},
+                </if>
+                <if test="status != null">
+                    status = #{status},
+                </if>
+                <if test="creatorId != null">
+                    creator_id = #{creatorId},
+                </if>
+                <if test="createdAt != null">
+                    created_at = #{createdAt},
+                </if>
+                <if test="updatedAt != null">
+                    updated_at = #{updatedAt},
+                </if>
+                <if test="deleted != null">
+                    deleted = #{deleted},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.paper.entity.Paper">
+        update paper
+        set 
+            name =  #{name},
+            description =  #{description},
+            total_score =  #{totalScore},
+            status =  #{status},
+            creator_id =  #{creatorId},
+            created_at =  #{createdAt},
+            updated_at =  #{updatedAt},
+            deleted =  #{deleted}
+        where   id = #{id} 
+    </update>
+</mapper>

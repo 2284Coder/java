@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.paper.mapper.SysUserRoleMapper">
+
+    <resultMap id="BaseResultMap" type="com.paper.entity.SysUserRole">
+            <id property="id" column="id" />
+            <result property="userId" column="user_id" />
+            <result property="roleId" column="role_id" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,user_id,role_id
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from sys_user_role
+        where  id = #{id} 
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from sys_user_role
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.paper.entity.SysUserRole" useGeneratedKeys="true">
+        insert into sys_user_role
+        ( id,user_id,role_id)
+        values (#{id},#{userId},#{roleId})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.paper.entity.SysUserRole" useGeneratedKeys="true">
+        insert into sys_user_role
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="userId != null">user_id,</if>
+                <if test="roleId != null">role_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="userId != null">#{userId},</if>
+                <if test="roleId != null">#{roleId},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.paper.entity.SysUserRole">
+        update sys_user_role
+        <set>
+                <if test="userId != null">
+                    user_id = #{userId},
+                </if>
+                <if test="roleId != null">
+                    role_id = #{roleId},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.paper.entity.SysUserRole">
+        update sys_user_role
+        set 
+            user_id =  #{userId},
+            role_id =  #{roleId}
+        where   id = #{id} 
+    </update>
+</mapper>
